@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matter & Its Properties - Futuristic Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Times+New+Roman&display=swap');
+
+        :root {
+            --primary-blue: #0a192f;
+            --secondary-blue: #112240;
+            --accent-cyan: #64ffda;
+            --text-main: #e6f1ff;
+            --text-muted: #8892b0;
+            --glow: 0 0 10px rgba(100, 255, 218, 0.5);
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: var(--primary-blue);
+            color: var(--text-main);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(100, 255, 218, 0.05), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(100, 255, 218, 0.05), transparent 25%);
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: rgba(17, 34, 64, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 255, 218, 0.2);
+            border-radius: 12px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .hologram-border {
+            border: 1px solid var(--accent-cyan);
+            box-shadow: var(--glow);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--primary-blue); }
+        ::-webkit-scrollbar-thumb { background: var(--secondary-blue); border-radius: 4px; border: 1px solid var(--accent-cyan); }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+
+        /* Typography & Effects */
+        .title-glow {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 8px rgba(100, 255, 218, 0.6);
+        }
+
+        .option-btn {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            cursor: pointer;
+        }
+        .option-btn:hover {
+            background: rgba(100, 255, 218, 0.1);
+            border-color: var(--accent-cyan);
+            transform: translateX(5px);
+        }
+        .option-btn.selected {
+            background: rgba(100, 255, 218, 0.2);
+            border-color: var(--accent-cyan);
+            box-shadow: var(--glow);
+        }
+
+        /* Data Tables styling */
+        .sci-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.95rem;
+        }
+        .sci-table th, .sci-table td {
+            border: 1px solid rgba(100, 255, 218, 0.3);
+            padding: 8px;
+            text-align: center;
+        }
+        .sci-table th {
+            background: rgba(100, 255, 218, 0.1);
+            color: var(--accent-cyan);
+        }
+
+        /* Particle Diagram */
+        .particle-box {
+            display: grid;
+            gap: 2px;
+            padding: 10px;
+            border: 1px dashed var(--accent-cyan);
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            width: 80px;
+            height: 80px;
+            align-content: center;
+            justify-content: center;
+        }
+        .particle {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 4px var(--accent-cyan);
+        }
+
+        /* AI Chat bubbles */
+        .chat-msg { animation: fadeIn 0.3s ease-in-out; }
+        .chat-user { background: rgba(100, 255, 218, 0.1); border-left: 3px solid var(--accent-cyan); }
+        .chat-ai { background: rgba(17, 34, 64, 0.8); border-right: 3px solid #fff; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Loader */
+        .typing-indicator span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background-color: var(--accent-cyan);
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <!-- Header -->
+    <header class="glass-panel mx-4 mt-4 p-4 flex flex-col md:flex-row justify-between items-center z-10 shrink-0">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full border-2 border-[var(--accent-cyan)] flex items-center justify-center shadow-[var(--glow)]">
+                <span class="text-2xl">⚛️</span>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold title-glow">MATTER & ITS PROPERTIES</h1>
+                <p class="text-sm text-[var(--text-muted)]">Grade 5 Science | NGSS 5-PS1-1, 5-PS1-3</p>
+            </div>
+        </div>
+        <div class="flex gap-4 mt-4 md:mt-0 text-sm">
+            <div class="flex flex-col">
+                <label class="text-[var(--accent-cyan)] text-xs">Student Name</label>
+                <input type="text" id="studentName" class="bg-transparent border-b border-[var(--accent-cyan)] outline-none text-white px-1 w-40 font-bold" placeholder="Enter Name">
+            </div>
+            <div class="flex flex-col items-center justify-center bg-[var(--secondary-blue)] px-4 py-1 rounded hologram-border">
+                <span class="text-xs text-[var(--accent-cyan)]">SCORE</span>
+                <span id="scoreDisplay" class="text-xl font-bold">-- / 35</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="flex-1 flex flex-col md:flex-row gap-4 p-4 overflow-hidden">
+        
+        <!-- Left: Quiz Container -->
+        <div class="flex-1 glass-panel flex flex-col overflow-hidden relative">
+            <div class="p-4 border-b border-[var(--accent-cyan)]/30 flex justify-between items-center bg-[var(--secondary-blue)]/50 shrink-0">
+                <h2 id="sectionTitle" class="text-lg font-bold text-[var(--accent-cyan)]">Section A: Remembering</h2>
+                <span id="questionCounter" class="text-sm bg-[var(--primary-blue)] px-3 py-1 rounded-full border border-[var(--accent-cyan)]/50">Q 1 of 35</span>
+            </div>
+            
+            <div id="quizContent" class="flex-1 overflow-y-auto p-6 scroll-smooth">
+                <!-- Data References injected here dynamically based on question -->
+                <div id="referenceContainer" class="mb-6 hidden"></div>
+                
+                <!-- Question Area -->
+                <div class="mb-6">
+                    <h3 id="questionText" class="text-xl mb-4 leading-relaxed">Loading question...</h3>
+                    <div id="optionsContainer" class="flex flex-col gap-3">
+                        <!-- Options generated here -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-[var(--accent-cyan)]/30 flex justify-between items-center bg-[var(--secondary-blue)]/50 shrink-0">
+                <button id="btnPrev" class="px-6 py-2 rounded border border-[var(--text-muted)] text-[var(--text-muted)] hover:text-white hover:border-white transition-colors disabled:opacity-30 disabled:cursor-not-allowed">Previous</button>
+                <button id="btnAskAI" class="px-4 py-2 rounded bg-[var(--accent-cyan)]/10 text-[var(--accent-cyan)] border border-[var(--accent-cyan)] hover:bg-[var(--accent-cyan)]/20 transition-colors flex items-center gap-2 shadow-[var(--glow)]">
+                    <span>🧠 Ask AI Tutor</span>
+                </button>
+                <button id="btnNext" class="px-6 py-2 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold transition-colors hologram-border shadow-lg">Next</button>
+                <button id="btnSubmit" class="hidden px-6 py-2 rounded bg-green-600 hover:bg-green-500 text-white font-bold transition-colors hologram-border shadow-lg shadow-green-500/50">Submit Quiz</button>
+            </div>
+        </div>
+
+        <!-- Right: AI Tutor Chat (Standalone Mode) -->
+        <aside class="w-full md:w-1/3 glass-panel flex flex-col overflow-hidden">
+            <div class="p-4 border-b border-[var(--accent-cyan)]/30 bg-[var(--secondary-blue)]/50 flex justify-between items-center shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🤖</span>
+                    <h2 class="font-bold text-[var(--accent-cyan)]">AI Tutor Nova (Offline)</h2>
+                </div>
+                <div class="w-2 h-2 rounded-full bg-green-400 shadow-[0_0_5px_#4ade80]" title="Online"></div>
+            </div>
+            
+            <div id="chatHistory" class="flex-1 overflow-y-auto p-4 flex flex-col gap-4 text-sm">
+                <div class="chat-msg chat-ai p-3 rounded-lg w-[90%] self-start">
+                    Hello! สวัสดีครับ! I am Nova, your local AI Science Tutor. My knowledge base is fully loaded for this quiz. I don't need internet! 🚀<br><br>Click the <b>🧠 Ask AI Tutor</b> button if you get stuck on a question, or type a science word below!
+                </div>
+            </div>
+
+            <div class="p-3 border-t border-[var(--accent-cyan)]/30 bg-[var(--secondary-blue)]/50 shrink-0">
+                <div class="flex gap-2">
+                    <input type="text" id="chatInput" class="flex-1 bg-[var(--primary-blue)] border border-[var(--accent-cyan)]/50 rounded-full px-4 py-2 text-sm outline-none focus:border-[var(--accent-cyan)] transition-colors" placeholder="Type a science word... (e.g. mass, density)">
+                    <button id="btnSendChat" class="w-10 h-10 rounded-full bg-[var(--accent-cyan)]/20 border border-[var(--accent-cyan)] text-[var(--accent-cyan)] flex items-center justify-center hover:bg-[var(--accent-cyan)]/40 transition-colors">
+                        ➤
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Results Modal (Hidden initially) -->
+    <div id="resultsModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="glass-panel max-w-2xl w-full p-8 relative hologram-border max-h-[90vh] overflow-y-auto">
+            <h2 class="text-3xl font-bold text-center title-glow mb-2">MISSION ACCOMPLISHED</h2>
+            <p id="resultStudentName" class="text-center text-[var(--text-muted)] mb-6 font-bold text-lg">Student Name</p>
+            
+            <div class="flex justify-center mb-8">
+                <div class="w-40 h-40 rounded-full border-4 border-[var(--accent-cyan)] flex flex-col items-center justify-center shadow-[var(--glow)] bg-[var(--secondary-blue)]">
+                    <span id="finalScore" class="text-4xl font-bold text-white">0/35</span>
+                    <span id="finalGrade" class="text-xl text-[var(--accent-cyan)] mt-1">Grade F</span>
+                </div>
+            </div>
+
+            <h3 class="text-xl border-b border-[var(--accent-cyan)]/30 pb-2 mb-4 font-bold text-white">Bloom's Taxonomy Breakdown</h3>
+            <div id="bloomBreakdown" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm mb-8">
+                <!-- Injected dynamically -->
+            </div>
+
+            <div class="text-center">
+                <button onclick="location.reload()" class="px-8 py-3 rounded bg-[var(--accent-cyan)]/20 border border-[var(--accent-cyan)] hover:bg-[var(--accent-cyan)]/40 transition-colors text-white font-bold shadow-[var(--glow)]">
+                    Restart Simulation
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- UI Templates for Data Objects -->
+    <template id="tpl-table1">
+        <div class="mb-4 bg-[var(--secondary-blue)]/60 p-4 rounded-lg border border-[var(--accent-cyan)]/30">
+            <h4 class="text-center font-bold text-[var(--accent-cyan)] mb-2">📋 TABLE 1: Properties of Unknown Materials</h4>
+            <table class="sci-table">
+                <thead><tr><th>Material</th><th>Color</th><th>Texture</th><th>Mass (g)</th><th>Volume (mL)</th><th>Floats?</th><th>Density (g/mL)</th></tr></thead>
+                <tbody>
+                    <tr><td>A</td><td>White</td><td>Powdery</td><td>15</td><td>10</td><td>No</td><td>1.5</td></tr>
+                    <tr><td>B</td><td>Clear</td><td>Smooth</td><td>8</td><td>10</td><td>Yes</td><td>0.8</td></tr>
+                    <tr><td>C</td><td>Brown</td><td>Rough</td><td>25</td><td>10</td><td>No</td><td>2.5</td></tr>
+                    <tr><td>D</td><td>Silver</td><td>Shiny</td><td>50</td><td>10</td><td>No</td><td>5.0</td></tr>
+                    <tr><td>E</td><td>Yellow</td><td>Grainy</td><td>5</td><td>10</td><td>Yes</td><td>0.5</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <template id="tpl-graph1">
+        <div class="mb-4 bg-[var(--secondary-blue)]/60 p-4 rounded-lg border border-[var(--accent-cyan)]/30">
+            <h4 class="text-center font-bold text-[var(--accent-cyan)] mb-2">📈 GRAPH 1: Ice Melting Experiment - Temperature Over Time</h4>
+            <table class="sci-table w-3/4 mx-auto">
+                <thead><tr><th>Time (min)</th><th>0</th><th>2</th><th>4</th><th>6</th><th>8</th></tr></thead>
+                <tbody>
+                    <tr><th>Temp (°C)</th><td>-5</td><td>0</td><td>0</td><td>0</td><td>2</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <template id="tpl-diagram1">
+        <div class="mb-4 bg-[var(--secondary-blue)]/60 p-4 rounded-lg border border-[var(--accent-cyan)]/30">
+            <h4 class="text-center font-bold text-[var(--accent-cyan)] mb-4">📊 DIAGRAM 1: Particle Arrangement</h4>
+            <div class="flex justify-around items-center text-center">
+                <div>
+                    <div class="particle-box" style="grid-template-columns: repeat(4, 1fr); padding: 5px; gap: 2px;">
+                        <div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div>
+                        <div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div>
+                        <div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div>
+                        <div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div>
+                    </div>
+                    <p class="mt-2 text-xs">Container X<br>(Tightly packed)</p>
+                </div>
+                <div>
+                    <div class="particle-box" style="grid-template-columns: repeat(4, 1fr); gap: 6px; align-content: end;">
+                        <div class="particle" style="margin-bottom: 2px"></div><div class="particle"></div><div class="particle" style="margin-top: 4px"></div><div class="particle"></div>
+                        <div class="particle"></div><div class="particle" style="margin-bottom: 4px"></div><div class="particle"></div><div class="particle"></div>
+                    </div>
+                    <p class="mt-2 text-xs">Container Y<br>(Close but moving)</p>
+                </div>
+                <div>
+                    <div class="particle-box flex flex-wrap justify-between" style="gap: 15px; padding: 15px;">
+                        <div class="particle self-start"></div><div class="particle self-end"></div>
+                        <div class="particle self-center"></div><div class="particle self-start"></div>
+                    </div>
+                    <p class="mt-2 text-xs">Container Z<br>(Spread far apart)</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="tpl-scenario">
+        <div class="mb-4 bg-[var(--secondary-blue)]/60 p-4 rounded-lg border border-[var(--accent-cyan)]/30 text-sm">
+            <h4 class="text-center font-bold text-[var(--accent-cyan)] mb-2">📋 SCENARIO: Mystery Powder Investigation</h4>
+            <p class="mb-2 italic text-center">A detective found three white powders at a crime scene. Use the test results.</p>
+            <table class="sci-table">
+                <thead><tr><th>Test</th><th>Powder 1</th><th>Powder 2</th><th>Powder 3</th><th>Known Substances</th></tr></thead>
+                <tbody>
+                    <tr><td>Dissolves in water?</td><td class="text-green-400">Yes</td><td class="text-red-400">No</td><td class="text-green-400">Yes</td><td class="text-xs text-left">Salt=Yes, Baking Soda=Yes, Cornstarch=No</td></tr>
+                    <tr><td>Reacts w/ vinegar?</td><td class="text-red-400">No</td><td class="text-red-400">No</td><td class="text-green-400">Yes (bubbles)</td><td class="text-xs text-left">Salt=No, Baking Soda=Yes, Cornstarch=No</td></tr>
+                    <tr><td>Texture</td><td>Grainy</td><td>Fine</td><td>Powdery</td><td class="text-xs text-left">Salt=Grainy, Baking Soda=Powdery, Cornstarch=Fine</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <script>
+        // --- QUIZ DATA ---
+        const quizData = [
+            // SECTION A: REMEMBERING
+            { id: 1, section: "A: REMEMBERING 🧠", text: "What is the definition of matter?", options: ["Anything that has color", "Anything that has mass and takes up space", "Anything that can be seen", "Anything that moves"], answer: 1, bloom: "Remembering" },
+            { id: 2, section: "A: REMEMBERING 🧠", text: "Which of the following is a state of matter?", options: ["Energy", "Light", "Solid", "Heat"], answer: 2, bloom: "Remembering" },
+            { id: 3, section: "A: REMEMBERING 🧠", text: "What are the tiny pieces of matter that are too small to see called?", options: ["Atoms", "Particles (อนุภาค)", "Molecules", "Cells"], answer: 1, bloom: "Remembering" },
+            { id: 4, section: "A: REMEMBERING 🧠", text: "What instrument is used to measure mass?", options: ["Ruler", "Thermometer", "Balance scale", "Graduated cylinder"], answer: 2, bloom: "Remembering" },
+            { id: 5, section: "A: REMEMBERING 🧠", text: "What is the Thai word for 'solid'?", options: ["แก๊ส", "ของเหลว", "ของแข็ง", "สสาร"], answer: 2, bloom: "Remembering" },
+            { id: 6, section: "A: REMEMBERING 🧠", text: "At what temperature does water freeze?", options: ["100°C", "50°C", "25°C", "0°C"], answer: 3, bloom: "Remembering" },
+            { id: 7, section: "A: REMEMBERING 🧠", text: "Which property describes how rough or smooth something feels?", options: ["Mass", "Texture", "Volume", "Density"], answer: 1, bloom: "Remembering" },
+            
+            // SECTION B: UNDERSTANDING
+            { id: 8, section: "B: UNDERSTANDING 📖", text: "Why do particles in a gas move faster than particles in a solid?", options: ["Gas particles are heavier", "Gas particles have more energy and space to move", "Solid particles are stuck forever", "Gas particles are smaller"], answer: 1, bloom: "Understanding" },
+            { id: 9, section: "B: UNDERSTANDING 📖", text: "When ice melts, what happens to its particles?", options: ["They stop moving completely", "They move faster and slide past each other", "They become smaller", "They disappear"], answer: 1, bloom: "Understanding" },
+            { id: 10, section: "B: UNDERSTANDING 📖", text: "Which statement explains why a liquid takes the shape of its container?", options: ["Liquid particles are tightly packed", "Liquid particles can slide past each other", "Liquid particles don't move", "Liquid particles are very large"], answer: 1, bloom: "Understanding" },
+            { id: 11, section: "B: UNDERSTANDING 📖", text: "What does it mean when we say matter is 'conserved'?", options: ["Matter can be created", "Matter can be destroyed", "The total amount of matter stays the same", "Matter disappears when heated"], answer: 2, bloom: "Understanding" },
+            { id: 12, section: "B: UNDERSTANDING 📖", text: "How is density calculated?", options: ["Mass + Volume", "Mass × Volume", "Mass ÷ Volume", "Volume ÷ Mass"], answer: 2, bloom: "Understanding" },
+            { id: 13, section: "B: UNDERSTANDING 📖", text: "Which process describes water vapor turning into liquid water?", options: ["Evaporation", "Melting", "Condensation", "Freezing"], answer: 2, bloom: "Understanding" },
+            { id: 14, section: "B: UNDERSTANDING 📖", text: "Why does food coloring spread faster in hot water than cold water?", options: ["Hot water is thicker", "Particles move faster when heated", "Cold water is heavier", "Food coloring dissolves only in hot water"], answer: 1, bloom: "Understanding" },
+
+            // SECTION C: APPLYING
+            { id: 15, section: "C: APPLYING 📊", ref: "table1", text: "Based on Table 1, which material has the HIGHEST density?", options: ["Material A", "Material B", "Material C", "Material D"], answer: 3, bloom: "Applying" },
+            { id: 16, section: "C: APPLYING 📊", ref: "table1", text: "Which materials will float in water? (Hint: Objects float if density < 1.0 g/mL)", options: ["Materials A and C", "Materials B and E", "Materials C and D", "Materials A and D"], answer: 1, bloom: "Applying" },
+            { id: 17, section: "C: APPLYING 📊", ref: "table1", text: "If you needed to identify a rough, brown material, which one from the table matches?", options: ["Material A", "Material B", "Material C", "Material E"], answer: 2, bloom: "Applying" },
+            { id: 18, section: "C: APPLYING 📊", ref: "table1", text: "A student wants to find materials with mass greater than 20g. Which materials qualify?", options: ["Materials A and B", "Materials C and D", "Materials D and E", "Only Material A"], answer: 1, bloom: "Applying" },
+            { id: 19, section: "C: APPLYING 📊", ref: "table1", text: "What is the combined mass of all five materials?", options: ["93 g", "103 g", "113 g", "50 g"], answer: 1, bloom: "Applying" },
+            { id: 20, section: "C: APPLYING 📊", ref: "table1", text: "If Material D's volume doubled (20 mL) but mass stayed the same, what would its new density be?", options: ["10.0 g/mL", "5.0 g/mL", "2.5 g/mL", "1.0 g/mL"], answer: 2, bloom: "Applying" },
+            { id: 21, section: "C: APPLYING 📊", ref: "table1", text: "Which property would BEST help you tell Material A apart from Material E?", options: ["Volume", "Color", "They both have the same properties", "Mass only"], answer: 1, bloom: "Applying" },
+
+            // SECTION D: ANALYZING
+            { id: 22, section: "D: ANALYZING 🔍", ref: "graph1", text: "According to Graph 1, at what temperature did the ice start melting?", options: ["-5°C", "0°C", "2°C", "4°C"], answer: 1, bloom: "Analyzing" },
+            { id: 23, section: "D: ANALYZING 🔍", ref: "graph1", text: "Why did the temperature stay at 0°C from minutes 2 to 6?", options: ["The thermometer was broken", "Energy was being used to change state, not temperature", "The ice was not melting", "The experiment stopped"], answer: 1, bloom: "Analyzing" },
+            { id: 24, section: "D: ANALYZING 🔍", ref: "graph1", text: "What state was the water in at minute 8?", options: ["Solid only", "Liquid only", "Gas", "Mostly liquid (above melting point)"], answer: 3, bloom: "Analyzing" },
+            { id: 25, section: "D: ANALYZING 🔍", ref: "graph1", text: "If the experiment continued, what would you predict happens next?", options: ["Temperature decreases", "Temperature continues to rise", "Temperature stays at 0°C forever", "The water freezes again"], answer: 1, bloom: "Analyzing" },
+            { id: 26, section: "D: ANALYZING 🔍", ref: "diagram1", text: "Based on the particle diagram, which container shows particles in the GAS state?", options: ["Container X", "Container Y", "Container Z", "None of them"], answer: 2, bloom: "Analyzing" },
+            { id: 27, section: "D: ANALYZING 🔍", ref: "diagram1", text: "If you added heat to Container X, which container would it look like next?", options: ["It stays the same", "Container Y", "Container Z", "Container W"], answer: 1, bloom: "Analyzing" },
+            { id: 28, section: "D: ANALYZING 🔍", ref: "diagram1", text: "Which container would have the HIGHEST density? (Same number of particles, different spacing)", options: ["Container X", "Container Y", "Container Z", "All have equal density"], answer: 0, bloom: "Analyzing" },
+
+            // SECTION E: EVALUATING
+            { id: 29, section: "E: EVALUATING ⚖️", text: "A student claims: 'When sugar dissolves in water, the sugar disappears so matter is destroyed.' Which response BEST evaluates this claim?", options: ["The student is correct - dissolved sugar is gone", "The student is incorrect - the sugar particles are still there but too small to see", "The student is correct - liquids destroy solids", "There is no way to know if the sugar is still there"], answer: 1, bloom: "Evaluating" },
+            { id: 30, section: "E: EVALUATING ⚖️", text: "Which experiment would BEST prove that air has mass?", options: ["Blowing up a balloon and feeling it", "Weighing an empty balloon vs. inflated balloon", "Watching air bubbles rise in water", "Feeling wind on your face"], answer: 1, bloom: "Evaluating" },
+            { id: 31, section: "E: EVALUATING ⚖️", text: "A scientist needs to quickly identify if an unknown liquid is water or oil. Which test is MOST efficient?", options: ["Measure its exact mass", "Check if it mixes with water (density/polarity test)", "Wait for it to evaporate", "Freeze it and observe"], answer: 1, bloom: "Evaluating" },
+            { id: 32, section: "E: EVALUATING ⚖️", text: "Review the statements below. Which one is FALSE about the states of matter?", options: ["Solids have definite shape and volume", "Liquids have definite volume but no definite shape", "Gases have definite shape but no definite volume", "Particles in all states are always moving"], answer: 2, bloom: "Evaluating" },
+
+            // SECTION F: CREATING & CRITICAL THINKING
+            { id: 33, section: "F: CREATING 🎯", ref: "scenario", text: "Based on the test results, what is Powder 1?", options: ["Salt", "Baking Soda", "Cornstarch", "Cannot be determined"], answer: 0, bloom: "Creating" },
+            { id: 34, section: "F: CREATING 🎯", ref: "scenario", text: "What is Powder 3?", options: ["Salt", "Baking Soda", "Cornstarch", "Cannot be determined"], answer: 1, bloom: "Creating" },
+            { id: 35, section: "F: CREATING 🎯", ref: "scenario", text: "If you wanted to design ONE additional test to confirm all identifications, which would be BEST?", options: ["Smell each powder", "Test with iodine (turns cornstarch purple)", "Taste each powder", "Weigh each powder"], answer: 1, bloom: "Creating" },
+        ];
+
+        // --- OFFLINE AI KNOWLEDGE BASE ---
+        const aiKnowledge = {
+            hints: {
+                1: "Matter is everything around us that has weight and takes up space! สสารคือทุกสิ่งรอบตัวเราที่มีมวลและต้องการที่อยู่ครับ 🌍",
+                2: "Think about things you can touch or hold. Solids, liquids, and gases are states of matter! ลองคิดถึงสิ่งที่เราสัมผัสได้ ของแข็ง ของเหลว และแก๊ส คือสถานะของสสารครับ 🧊💧💨",
+                3: "Matter is made of super tiny building blocks. We call them particles! สสารประกอบด้วยชิ้นส่วนเล็กๆ ที่เรียกว่า อนุภาค (particles) ครับ 🧱",
+                4: "To find out how much mass something has, we use a tool that balances it. เพื่อหามวล เราใช้เครื่องมือที่ช่วยชั่งน้ำหนักให้สมดุลครับ ⚖️",
+                5: "A solid keeps its shape, like ice or a rock! ของแข็งมีรูปร่างคงที่ครับ 🪨",
+                6: "Water turns into ice when it gets very cold, at the zero mark! น้ำกลายเป็นน้ำแข็งเมื่อเย็นจัด ที่จุดศูนย์องศาครับ ❄️",
+                7: "How something feels when you touch it (rough, smooth, soft) is its texture. ความรู้สึกเมื่อเราสัมผัสสิ่งต่างๆ (หยาบ เรียบ นุ่ม) เรียกว่า พื้นผิว (texture) ครับ 🖐️",
+                8: "Gas particles have lots of energy and space to zoom around freely! อนุภาคของแก๊สมีพลังงานมากและมีพื้นที่ให้เคลื่อนที่อย่างอิสระครับ 💨",
+                9: "When ice gets warm, its particles start moving faster and slide past each other to become liquid. เมื่อน้ำแข็งอุ่นขึ้น อนุภาคจะเคลื่อนที่เร็วขึ้นและเลื่อนผ่านกันกลายเป็นของเหลวครับ 💧",
+                10: "Liquids can flow because their particles can slide past one another. ของเหลวไหลได้เพราะอนุภาคสามารถเลื่อนไหลผ่านกันได้ครับ 🌊",
+                11: "'Conserved' means the total amount stays exactly the same, even if it changes shape! คำว่า 'อนุรักษ์' (conserved) หมายถึงปริมาณรวมยังคงเท่าเดิม แม้รูปร่างจะเปลี่ยนไปครับ ⚖️",
+                12: "Density is how tightly packed matter is. We find it by dividing mass by volume! ความหนาแน่นคือความแออัดของสสาร หาได้จากการนำ มวล (mass) หารด้วย ปริมาตร (volume) ครับ 📦",
+                13: "When gas cools down and turns back into liquid drops, it's called condensation! เมื่อแก๊สเย็นลงและกลายเป็นหยดน้ำ เรียกว่า การควบแน่น (condensation) ครับ 🌧️",
+                14: "Heat gives particles more energy, making them move and spread much faster! ความร้อนทำให้อนุภาคมีพลังงานมากขึ้น เคลื่อนที่และกระจายตัวเร็วขึ้นครับ 🔥",
+                15: "Density = Mass divided by Volume. Look for the highest number in the Density column! ความหนาแน่น = มวล หารด้วย ปริมาตร ลองดูตัวเลขที่มากที่สุดในช่องความหนาแน่นนะครับ 📊",
+                16: "Objects float if their density is less than water (less than 1.0). Which materials have a density lower than 1.0? วัตถุจะลอยได้ถ้าความหนาแน่นน้อยกว่าน้ำ (< 1.0) ครับ ⛵",
+                17: "Look at the table. Match the 'Color' to Brown and 'Texture' to Rough! ดูที่ตารางนะครับ หาช่องสีที่เป็นสีน้ำตาล (Brown) และพื้นผิวที่หยาบ (Rough) 🔍",
+                18: "Check the 'Mass' column. Which numbers are bigger than 20? ดูที่ช่อง 'มวล' (Mass) ตัวเลขไหนมากกว่า 20 บ้างครับ? ⚖️",
+                19: "Add up all the numbers in the 'Mass (g)' column! บวกตัวเลขทั้งหมดในช่อง 'มวล' (Mass) เข้าด้วยกันเลยครับ 🧮",
+                20: "If volume goes up but mass is the same, density goes down. Density = Mass (50g) ÷ New Volume (20mL). ถ้าปริมาตรเพิ่มแต่มวลเท่าเดิม ความหนาแน่นจะลดลง ลองเอา 50 หาร 20 ดูครับ ➗",
+                21: "Compare Material A and E in the table. Which property is completely different? เปรียบเทียบวัสดุ A กับ E ในตารางดูครับ คุณสมบัติไหนที่ต่างกันชัดเจนที่สุด? 🧐",
+                22: "Ice melts at 0°C. Look at the graph to see when the temperature hits 0! น้ำแข็งละลายที่ 0 องศาเซลเซียส ดูที่กราฟว่าอุณหภูมิแตะ 0 ที่เวลาไหนครับ 📈",
+                23: "During a phase change (like melting), heat energy is used to break bonds, not to raise temperature! ระหว่างการเปลี่ยนสถานะ พลังงานความร้อนถูกใช้เพื่อเปลี่ยนสถานะ ไม่ใช่เพิ่มอุณหภูมิครับ 🧊➡️💧",
+                24: "At minute 8, the temperature is 2°C, which is above freezing (0°C). What state is water at 2°C? ที่นาทีที่ 8 อุณหภูมิคือ 2°C ซึ่งเลยจุดเยือกแข็งมาแล้ว น้ำจะเป็นสถานะไหนครับ? 💧",
+                25: "Once all the ice has melted into water, adding more heat will make the temperature go up! เมื่อน้ำแข็งละลายหมดแล้ว ความร้อนจะทำให้อุณหภูมิสูงขึ้นเรื่อยๆ ครับ 🌡️",
+                26: "Gas particles are spread very far apart from each other. อนุภาคของแก๊สจะอยู่ห่างกันมากที่สุดครับ 🎈",
+                27: "Adding heat to a solid (X) makes the particles move more and slide past each other, turning into a liquid. การเพิ่มความร้อนให้ของแข็งทำให้อนุภาคเคลื่อนที่และเลื่อนผ่านกัน กลายเป็นของเหลวครับ 🔥",
+                28: "Highest density means the particles are packed the closest together! ความหนาแน่นสูงสุดหมายถึงอนุภาคอยู่ชิดกันมากที่สุดครับ 📦",
+                29: "Matter cannot be destroyed. The sugar particles just become too small to see in the water! สสารไม่สามารถถูกทำลายได้ อนุภาคน้ำตาลแค่เล็กลงจนมองไม่เห็นในน้ำครับ 🔍",
+                30: "If you weigh an empty object and then fill it with air and weigh it again, you can see if air adds mass! ถ้าเราชั่งของเปล่าๆ แล้วเติมอากาศเข้าไปชั่งใหม่ เราจะเห็นว่าอากาศมีมวลไหมครับ 🎈",
+                31: "Oil and water have different densities and don't mix. This is a very quick test! น้ำมันกับน้ำมีความหนาแน่นต่างกันและไม่ผสมกัน นี่คือวิธีทดสอบที่เร็วที่สุดครับ 🛢️💧",
+                32: "Think about gases. Do they have a definite (fixed) shape? No, they fill their container! ลองคิดถึงแก๊สดูครับ มันมีรูปร่างคงที่ไหม? ไม่ครับ มันเปลี่ยนตามภาชนะ! 🎈",
+                33: "Powder 1 dissolves, doesn't react with vinegar, and is grainy. Check the 'Known Substances' key! ผงที่ 1 ละลายน้ำ ไม่ทำปฏิกิริยากับน้ำส้มสายชู และเป็นเม็ด ดูที่ข้อมูลอ้างอิงเลยครับ 🧂",
+                34: "Powder 3 reacts with vinegar and makes bubbles. Which known substance does that? ผงที่ 3 ทำปฏิกิริยากับน้ำส้มสายชูและเกิดฟอง สารไหนทำแบบนี้ได้ครับ? 🫧",
+                35: "Iodine is a safe chemical test that changes color only with cornstarch. ไอโอดีนเป็นการทดสอบทางเคมีที่จะเปลี่ยนสีเมื่อเจอแป้งข้าวโพดเท่านั้นครับ ปลอดภัยและชัดเจน 🧪"
+            },
+            keywords: {
+                "matter": "Matter is anything that has mass and takes up space! สสารคือทุกสิ่งที่มีมวลและต้องการที่อยู่ครับ 🌍",
+                "mass": "Mass is how much matter is in an object. We measure it in grams (g) or kilograms (kg)! มวลคือปริมาณเนื้อสสารในวัตถุ เราวัดเป็นกรัมหรือกิโลกรัมครับ ⚖️",
+                "volume": "Volume is how much space an object takes up. Measured in liters (L) or milliliters (mL)! ปริมาตรคือพื้นที่ที่วัตถุครอบครองครับ 📦",
+                "density": "Density tells us how tightly packed the particles are. (Density = Mass ÷ Volume). ความหนาแน่นบอกเราว่าอนุภาคอัดแน่นแค่ไหนครับ 🪨",
+                "solid": "A solid has a definite shape and volume. Its particles are tightly packed! ของแข็งมีรูปร่างและปริมาตรคงที่ อนุภาคเรียงชิดติดกันครับ 🧊",
+                "liquid": "A liquid has a definite volume but takes the shape of its container. ของเหลวมีปริมาตรคงที่ แต่รูปร่างเปลี่ยนตามภาชนะครับ 💧",
+                "gas": "A gas has no definite shape or volume. Its particles are far apart! แก๊สไม่มีรูปร่างและปริมาตรที่แน่นอน อนุภาคอยู่ห่างกันมากครับ 💨",
+                "particle": "Particles are the tiny building blocks of matter. อนุภาคคือชิ้นส่วนเล็กๆ ที่ประกอบกันเป็นสสารครับ 🧱",
+                "hello": "Hello! สวัสดีครับ! I'm Nova, your AI Science Tutor. How can I help you today? 🤖",
+                "hi": "Hi there! สวัสดีครับ! Ready to learn some science? 🚀",
+                "thank": "You're welcome! ยินดีเสมอครับ! Keep up the great work! 🌟"
+            },
+            fallback: [
+                "That's an interesting thought! Keep going! เป็นความคิดที่น่าสนใจมากครับ พยายามต่อไปนะ! 🌟",
+                "Can you tell me more about what you're thinking? เล่าให้ฟังเพิ่มได้ไหมครับว่ากำลังคิดอะไรอยู่? 🤔",
+                "Look closely at the question and the data tables. You can do it! ดูคำถามและตารางข้อมูลดีๆ นะครับ ทำได้แน่นอน! 📊",
+                "I'm here to help! Try clicking 'Ask AI Tutor' on a specific question. ผมพร้อมช่วยเสมอครับ! ลองกดปุ่ม 'Ask AI Tutor' ที่คำถามดูนะ 🤖",
+                "Remember, science is all about exploring! Remember what we learned about matter. วิทยาศาสตร์คือการสำรวจ! จำสิ่งที่เราเรียนเรื่องสสารได้ไหมครับ 🚀"
+            ]
+        };
+
+        // --- STATE ---
+        let currentIndex = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        
+        // --- DOM ELEMENTS ---
+        const elSectionTitle = document.getElementById("sectionTitle");
+        const elQuestionCounter = document.getElementById("questionCounter");
+        const elQuestionText = document.getElementById("questionText");
+        const elOptionsContainer = document.getElementById("optionsContainer");
+        const elReferenceContainer = document.getElementById("referenceContainer");
+        
+        const btnPrev = document.getElementById("btnPrev");
+        const btnNext = document.getElementById("btnNext");
+        const btnSubmit = document.getElementById("btnSubmit");
+        const btnAskAI = document.getElementById("btnAskAI");
+        
+        const chatHistory = document.getElementById("chatHistory");
+        const chatInput = document.getElementById("chatInput");
+        const btnSendChat = document.getElementById("btnSendChat");
+
+        // --- INITIALIZATION ---
+        function init() {
+            renderQuestion();
+            updateNavigation();
+            
+            btnPrev.addEventListener("click", () => { if(currentIndex > 0) { currentIndex--; renderQuestion(); } });
+            btnNext.addEventListener("click", () => { if(currentIndex < quizData.length - 1) { currentIndex++; renderQuestion(); } });
+            btnSubmit.addEventListener("click", showResults);
+            
+            btnAskAI.addEventListener("click", () => triggerOfflineAI(null, true));
+            btnSendChat.addEventListener("click", handleChat);
+            chatInput.addEventListener("keypress", (e) => { if (e.key === "Enter") handleChat(); });
+        }
+
+        // --- RENDER LOGIC ---
+        function renderQuestion() {
+            const q = quizData[currentIndex];
+            elSectionTitle.innerText = q.section;
+            elQuestionCounter.innerText = `Q ${currentIndex + 1} of ${quizData.length}`;
+            elQuestionText.innerText = `${q.id}. ${q.text}`;
+
+            // Handle References (Tables/Graphs)
+            elReferenceContainer.innerHTML = '';
+            if (q.ref) {
+                const tpl = document.getElementById(`tpl-${q.ref}`);
+                if (tpl) {
+                    elReferenceContainer.appendChild(tpl.content.cloneNode(true));
+                    elReferenceContainer.classList.remove('hidden');
+                }
+            } else {
+                elReferenceContainer.classList.add('hidden');
+            }
+
+            // Handle Options
+            elOptionsContainer.innerHTML = '';
+            const labels = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.className = `option-btn w-full text-left p-4 rounded-lg flex items-center gap-4 ${userAnswers[currentIndex] === idx ? 'selected' : 'bg-[var(--secondary-blue)]/30'}`;
+                btn.innerHTML = `<span class="w-8 h-8 rounded-full border border-[var(--accent-cyan)] flex items-center justify-center shrink-0 font-bold">${labels[idx]}</span> <span>${opt}</span>`;
+                btn.onclick = () => selectOption(idx);
+                elOptionsContainer.appendChild(btn);
+            });
+
+            updateNavigation();
+        }
+
+        function selectOption(idx) {
+            userAnswers[currentIndex] = idx;
+            renderQuestion(); // Re-render to show selection
+            calculateLiveScore();
+        }
+
+        function updateNavigation() {
+            btnPrev.disabled = currentIndex === 0;
+            if (currentIndex === quizData.length - 1) {
+                btnNext.classList.add("hidden");
+                btnSubmit.classList.remove("hidden");
+            } else {
+                btnNext.classList.remove("hidden");
+                btnSubmit.classList.add("hidden");
+            }
+        }
+
+        function calculateLiveScore() {
+            let score = 0;
+            userAnswers.forEach((ans, idx) => {
+                if (ans === quizData[idx].answer) score++;
+            });
+            document.getElementById("scoreDisplay").innerText = `${score} / 35`;
+            return score;
+        }
+
+        // --- RESULTS LOGIC ---
+        function showResults() {
+            const score = calculateLiveScore();
+            const pct = Math.round((score / 35) * 100);
+            let gradeStr = "";
+            
+            if (score >= 32) gradeStr = "A (Excellent) - Exceeds Expectations";
+            else if (score >= 28) gradeStr = "B (Good) - Meets Expectations";
+            else if (score >= 25) gradeStr = "C (Satisfactory) - Approaching";
+            else if (score >= 21) gradeStr = "D (Needs Improvement)";
+            else gradeStr = "F (Unsatisfactory) - Needs Support";
+
+            document.getElementById("finalScore").innerText = `${score}/35`;
+            document.getElementById("finalGrade").innerText = `Grade ${gradeStr.charAt(0)}`;
+            
+            const sName = document.getElementById("studentName").value || "Anonymous Student";
+            document.getElementById("resultStudentName").innerText = sName;
+
+            // Bloom's Breakdown
+            const bloomStats = {};
+            quizData.forEach((q, i) => {
+                if (!bloomStats[q.bloom]) bloomStats[q.bloom] = { total: 0, correct: 0 };
+                bloomStats[q.bloom].total++;
+                if (userAnswers[i] === q.answer) bloomStats[q.bloom].correct++;
+            });
+
+            const breakdownHTML = Object.keys(bloomStats).map(level => {
+                const st = bloomStats[level];
+                const p = Math.round((st.correct/st.total)*100);
+                return `
+                    <div class="bg-[var(--secondary-blue)]/50 p-3 rounded border border-[var(--accent-cyan)]/20 flex justify-between items-center">
+                        <span class="font-bold text-[var(--accent-cyan)]">${level}</span>
+                        <span>${st.correct}/${st.total} (${p}%)</span>
+                    </div>
+                `;
+            }).join("");
+            
+            document.getElementById("bloomBreakdown").innerHTML = breakdownHTML;
+            document.getElementById("resultsModal").classList.remove("hidden");
+        }
+
+        // --- OFFLINE AI LOGIC ---
+        function appendChat(sender, message, isUser) {
+            const div = document.createElement("div");
+            div.className = `chat-msg p-3 rounded-lg w-[90%] text-sm leading-relaxed shadow-lg ${isUser ? 'chat-user self-end' : 'chat-ai self-start border-l-4 border-[var(--accent-cyan)]'}`;
+            // Simple markdown parser for bolding
+            let formattedMsg = message.replace(/\*\*(.*?)\*\*/g, '<strong class="text-[var(--accent-cyan)]">$1</strong>');
+            div.innerHTML = `<strong>${sender}:</strong> <span class="mt-1 block">${formattedMsg}</span>`;
+            chatHistory.appendChild(div);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const div = document.createElement("div");
+            div.id = "typingIndicator";
+            div.className = "chat-msg chat-ai p-3 rounded-lg self-start typing-indicator";
+            div.innerHTML = `<strong>Nova:</strong> <br> <span></span><span></span><span></span>`;
+            chatHistory.appendChild(div);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const el = document.getElementById("typingIndicator");
+            if(el) el.remove();
+        }
+
+        function triggerOfflineAI(userMessage, isContextual = false) {
+            showTypingIndicator();
+
+            // Simulate AI thinking time (1 to 2 seconds)
+            const thinkingTime = Math.floor(Math.random() * 1000) + 1000;
+
+            setTimeout(() => {
+                hideTypingIndicator();
+                let reply = "";
+
+                if (isContextual) {
+                    // Contextual help based on current question ID
+                    const currentQId = quizData[currentIndex].id;
+                    reply = aiKnowledge.hints[currentQId] || "Hmm, I don't have a specific hint for this one, but read the question carefully! 🤔";
+                    appendChat("System", `*Checking knowledge base for Q${currentQId}...*`, true);
+                } else {
+                    // Chat input based on keyword mapping
+                    const lowerText = userMessage.toLowerCase();
+                    let foundKeyword = false;
+
+                    for (const key in aiKnowledge.keywords) {
+                        if (lowerText.includes(key)) {
+                            reply = aiKnowledge.keywords[key];
+                            foundKeyword = true;
+                            break;
+                        }
+                    }
+
+                    if (!foundKeyword) {
+                        // Random fallback message
+                        const randIndex = Math.floor(Math.random() * aiKnowledge.fallback.length);
+                        reply = aiKnowledge.fallback[randIndex];
+                    }
+                }
+
+                appendChat("Nova", reply, false);
+
+            }, thinkingTime);
+        }
+
+        function handleChat() {
+            const text = chatInput.value.trim();
+            if(!text) return;
+            appendChat("You", text, true);
+            chatInput.value = "";
+            triggerOfflineAI(text, false);
+        }
+
+        // Run
+        init();
+
+    </script>
+</body>
+</html>
